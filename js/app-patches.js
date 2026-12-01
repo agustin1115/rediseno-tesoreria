@@ -68,8 +68,10 @@ const _bavsaTf = { tenencia: null, garantia: null, caucion: null, disponibleCauc
 function saveBavsaTf(){ try{ localStorage.setItem('cf_bavsa_tf_v2', JSON.stringify(_bavsaTf)); }catch(e){} }
 
 // Sube los 4 montos a la nube (tabla "bavsa_tf", 1 sola fila con id=1) —
-// se llama cada vez que el usuario carga/cambia un campo. Si falla (sin
-// internet, etc.) el dato sigue guardado local (saveBavsaTf ya corrió antes).
+// se usa SOLO para sembrar la fila la primera vez que no existe (ver
+// hydrateBavsaTfFromSupabase). Para cada edición normal, setBavsaTf() usa
+// syncBavsaCampoToSupabase() en vez de esta, para no pisar cambios de otra
+// persona (ver ese comentario).
 async function syncBavsaTfToSupabase(){
   try {
     const { error } = await sb.from('bavsa_tf').upsert({
@@ -80,6 +82,23 @@ async function syncBavsaTfToSupabase(){
       disponible_caucion: _bavsaTf.disponibleCaucion,
       updated_at: new Date().toISOString(),
     });
+    if (error) throw error;
+  } catch(e) {
+    console.warn('[Supabase] No se pudo guardar BAVSA Trade Food en la nube (queda guardado solo en este navegador):', e.message);
+  }
+}
+// Actualiza SOLO el campo que cambió (no las 4 columnas juntas) — si
+// mandáramos las 4 con lo que haya en memoria en ESTE navegador, un campo
+// que otra persona cambió en la nube mientras tanto (y que acá todavía está
+// desactualizado) se pisaría sin querer. Con update() de una sola columna,
+// dos personas pueden cargar campos distintos (o el mismo) casi al mismo
+// tiempo sin que ninguna pise el cambio de la otra.
+async function syncBavsaCampoToSupabase(campo, value){
+  const COLS = { tenencia: 'tenencia', garantia: 'garantia', caucion: 'caucion', disponibleCaucion: 'disponible_caucion' };
+  const col = COLS[campo];
+  if (!col) return;
+  try {
+    const { error } = await sb.from('bavsa_tf').update({ [col]: value, updated_at: new Date().toISOString() }).eq('id', 1);
     if (error) throw error;
   } catch(e) {
     console.warn('[Supabase] No se pudo guardar BAVSA Trade Food en la nube (queda guardado solo en este navegador):', e.message);
@@ -159,7 +178,7 @@ function setBavsaTf(campo, value){
   const n = parseFloat(value);
   _bavsaTf[campo] = Number.isFinite(n) ? n : null;
   saveBavsaTf();
-  syncBavsaTfToSupabase();
+  syncBavsaCampoToSupabase(campo, _bavsaTf[campo]);
   renderBavsaTfKpi();
   renderBavsaCupoDispTf();
   // Acá sí es seguro llamar a renderResumen() (que también muestra el
@@ -192,6 +211,10 @@ const _productosTfc = { media: { kilos: null, precio: null }, cajas: { kilos: nu
 })();
 function saveProductosTfc(){ try{ localStorage.setItem('cf_productos_tfc_v1', JSON.stringify(_productosTfc)); }catch(e){} }
 
+// Se usa SOLO para sembrar la fila la primera vez que no existe (ver
+// hydrateProductosTfcFromSupabase). Para cada edición normal, setProductoTfc()
+// usa syncProductoCampoToSupabase() en vez de esta, para no pisar cambios de
+// otra persona (ver ese comentario).
 async function syncProductosTfcToSupabase(){
   try {
     const { error } = await sb.from('productos_tfc').upsert({
@@ -202,6 +225,21 @@ async function syncProductosTfcToSupabase(){
       cajas_precio: _productosTfc.cajas.precio,
       updated_at: new Date().toISOString(),
     });
+    if (error) throw error;
+  } catch(e) {
+    console.warn('[Supabase] No se pudo guardar Productos TF Carnes en la nube (queda guardado solo en este navegador):', e.message);
+  }
+}
+// Actualiza SOLO el campo que cambió (no las 4 columnas juntas) — mismo
+// motivo que syncBavsaCampoToSupabase(): si mandáramos las 4 con lo que haya
+// en memoria en ESTE navegador, un campo que otra persona cargó en la nube
+// mientras tanto (y que acá todavía está desactualizado) se pisaría sin
+// querer. Con update() de una sola columna, dos personas pueden cargar
+// campos distintos (o el mismo) casi al mismo tiempo sin pisarse.
+async function syncProductoCampoToSupabase(tipo, campo, value){
+  const col = `${tipo}_${campo}`; // 'media_kilos' | 'media_precio' | 'cajas_kilos' | 'cajas_precio'
+  try {
+    const { error } = await sb.from('productos_tfc').update({ [col]: value, updated_at: new Date().toISOString() }).eq('id', 1);
     if (error) throw error;
   } catch(e) {
     console.warn('[Supabase] No se pudo guardar Productos TF Carnes en la nube (queda guardado solo en este navegador):', e.message);
@@ -255,7 +293,7 @@ function setProductoTfc(tipo, campo, value){
   const n = parseFloat(value);
   _productosTfc[tipo][campo] = Number.isFinite(n) ? n : null;
   saveProductosTfc();
-  syncProductosTfcToSupabase();
+  syncProductoCampoToSupabase(tipo, campo, _productosTfc[tipo][campo]);
   renderProductosTfc();
   // Seguro acá (disparado por el usuario, mucho después de que terminó de
   // cargar el script) — ver el mismo comentario en setBavsaTf().
