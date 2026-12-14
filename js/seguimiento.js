@@ -5,8 +5,8 @@
 // completo de cierres. No escribe nada salvo la nota de cada cierre
 // (editable en el registro) — todo lo demás es de solo lectura.
 // ─────────────────────────────────────────────────────────────────────
-const SUPABASE_URL = 'https://ngamctjxejtprfpieehs.supabase.co';
-const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5nYW1jdGp4ZWp0cHJmcGllZWhzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODg3OTE2OTIsImV4cCI6MjEwNDM2NzY5Mn0.3s4jEHuH4yz1LoQNdwxEpi8M7po6uhUnis-rA47WeE4';
+const SUPABASE_URL = 'https://tpcfbklustribzjjcyqy.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRwY2Zia2x1c3RyaWJ6ampjeXF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyNTA3NTIsImV4cCI6MjExMjgyNjc1Mn0.obgwF_erY_ldyNrNc1GeQFI1LKGOQQ1k-8-uxqQBfNo';
 // (typeof window check: este mismo archivo se importa desde Node en los
 // smoke tests, donde no hay `window`/Supabase real disponible.)
 const sb = typeof window !== 'undefined' ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
