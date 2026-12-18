@@ -422,7 +422,7 @@ function renderAddChqPanelBody(){
       <input type="number" id="chq-man-importe" placeholder="Importe" step="1" min="0">
       <button class="btn-add-man" onclick="addManualChq()">+ Agregar</button>
     </div>
-    <p class="ov-note">Se guarda en este navegador y aparece en la tabla de Cartera de Cheques junto con el resto — se puede adjudicar/restaurar igual que un cheque subido por Excel.</p>`;
+    <p class="ov-note">Se guarda en la base (todos lo ven) y aparece en la tabla de Cartera de Cheques junto con el resto — se puede adjudicar/restaurar igual que un cheque subido por Excel.</p>`;
 
   const mine = [..._manualChqs].sort((a,b) => (a.fecha||'').localeCompare(b.fecha||''));
   if (mine.length) {
